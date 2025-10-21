@@ -1,55 +1,39 @@
-Tutorial 10 - Virtual Memory
-============================
 
-We came to the simplest and most difficult tutorial at the same time. It's simple as all we are going to do
-is fill up an array, and set some registers. The difficulty lies in knowing what values should we put in that array.
+教程 10 — 虚拟内存（Virtual Memory）
+=====================================
 
-I assume you have a fair knowledge about page translation mechanism on AMD64. If not, I strongly suggest to
-do some tutorial on it before you continue. ARMv8's MMU is much much more complex and featureful than it's AMD64
-counterpart. It is definitely not good to start with.
+我们来到了既简单又困难的教程。它简单在于我们要做的事情只是填充一个数组并设置一些寄存器；但困难在于你要知道数组中应该填哪些具体的值。
 
-As AMD64's address translation is very simple, it has one paging table register, it splits memory into 4k
-pages only with 4 levels, and it has one well defined hole in the address space. ARMv8 is much more powerful. You
-can set the size of the pageframe, the number of translation levels, you can concatenate translation tables for a
-given level, and you can even configure the hole's size. It is impossible to cover all of these in one tutorial.
-Therefore what I'm going to do is configuring ARMv8 MMU to be similar to AMD64's as much as possible. That is:
-we're going to use 4k pageframes with 2M blocks and 512G address space (3 levels) with the 4th level in two registers.
-Think of it this way: on AMD64 you would have a 4th level table, pointed by CR3. On ARMv8, we have TTBR0 register which
-holds the first entry of that 4th level table, and TTBR1 which holds the last, 512th entry of the table, therefore we
-don't need the 4th level table at all. Everything between (memory mapped by the 2nd-511th entries) is in the hole, with
-other words they are non-canonical addresses.
+我假定你对 AMD64 的页表翻译机制有一定了解。如果没有，强烈建议先学习相关教程再继续。ARMv8 的 MMU 比 AMD64 更加复杂并且功能更丰富，不适合初学者直接上手。
 
-The page translation table looks the same: we have 64 bit entries with a physical address and attribute bits in it
-at each level. But in ARMv8 you have far more options. You can set cacheability, shareability and accessibility as
-well. You also have a special register holding a page attribute array, and you index that with bits in the page
-translation attributes.
+与 AMD64 的地址翻译相比，AMD64 只有一个页表寄存器，将内存分为 4KB 页面并使用 4 个层级，其地址空间有明确定义的“空洞”。ARMv8 更加强大：你可以设置页面大小、翻译层级数，可以在某一级连接多个翻译表，甚至可以配置空洞的大小。要在一篇教程中覆盖全部内容是不现实的。
 
-We are going to translate virtual address space as follows: lower half will be identity mapped in 2M blocks, except
-the first block which will be mapped by 4k frames. In the higher half, at -2M we will map the MMIO of UART0.
+因此本教程把 ARMv8 MMU 配置得尽可能类似于 AMD64。也就是说：我们将使用 4KB 页，2MB 块（blocks），并使用 512G 地址空间（3 级），第四级通过两个寄存器表示。
 
-Maybe it's not obvious, but the translation tree can point to individual pages. This would be a nightmare to handle
-in C, therefore we do a little trick here. We use only one contiguous memory area for all the translation tables, and
-we access them with a single `paging` array. Because we choose 4k as page size, and one translation entry is 8 bytes,
-that means we have 512 entries on each page. Therefore indeces 0..511 belong to the first page, 512..1023 to the
-second and so forth. With other words, the address of paging[0] equals to _end (first page), and paging[512] equals to
-_end + PAGESIZE (second page).
+可以这样理解：在 AMD64 上你会有一个由 CR3 指向的第 4 级表；在 ARMv8 上我们有 TTBR0 寄存器保存第 4 级表的第一个条目，TTBR1 保存表的最后一个（第 512 个）条目，因此我们根本不用第 4 级表。第 2 到第 511 条目映射的地址位于那个“空洞”中，换句话说它们是非规范地址。
+
+页表在外观上类似：每级都有 64 位条目，包含物理地址和属性位。但 ARMv8 提供了更多选项：你可以设置可缓存性（cacheability）、可共享性（shareability）和可访问性（accessibility）。还有一个特殊寄存器保存页面属性数组（page attribute array），你可以通过页表属性中的比特来索引它。
+
+我们将按如下方式翻译虚拟地址空间：下半部分使用 2MB 块做恒等映射（identity mapped），但第一个块使用 4KB 页面映射。在高位空间中，在 -2MB 位置我们将映射 UART0 的 MMIO。
+
+也许不太明显，但翻译树可以指向单独的页面。这在 C 语言中处理起来会非常麻烦，因此我们使用一个小技巧：只为所有翻译表使用一个连续的内存区域，并通过一个 `paging` 数组访问它们。我们选择 4KB 作为页面大小，而一个翻译条目是 8 字节，这意味着每页有 512 个条目。因此索引 0..511 属于第一页，512..1023 属于第二页，以此类推。换句话说，`paging[0]` 的地址等于 `_end`（第一页），而 `paging[512]` 等于 `_end + PAGESIZE`（第二页）。
 
 Mmu.h, mmu.c
 ------------
 
-`mmu_init()` function to initialize Memory Management Unit. Here we set up the paging array and we tell the CPU to use it.
+`mmu_init()` 用于初始化内存管理单元（MMU）。在这里我们建立页表数组并告诉 CPU 使用它。
 
-Start
+启动
 -----
 
-This time we also have to grant access to the system control register.
+这次我们还必须授予对系统控制寄存器的访问权限。
 
 Link.ld
 -------
 
-This time we need page alignment for the data and the end label.
+这次我们需要对数据和 `end` 标签进行页面对齐（page alignment）。
 
-Main
+主程序
 ----
 
-We set up page translations, and then we print to the console with both identity mapped and higher half mapped MMIO.
+我们设置页表转换，然后分别使用恒等映射和高位映射的 MMIO 在控制台输出信息。

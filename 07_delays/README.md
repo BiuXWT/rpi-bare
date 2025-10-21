@@ -1,20 +1,19 @@
-Tutorial 07 - Delays
-====================
 
-It is very important to wait precise amounts of time while you're interfacing with low level hardware.
-In this tutorial we'll cover there ways. One is CPU frequency dependent (and useful if wait time is given
-in CPU clock cycles), the other two are microsec (millionth of a second) based.
+教程 07 — 延时 (Delays)
+=======================
+
+在与底层硬件交互时，精确的等待时间非常重要。本教程将介绍三种实现方式：一种依赖于 CPU 频率（当等待时间以 CPU 时钟周期给出时有用），另外两种基于微秒（百万分之一秒）。
 
 Delays.h, delays.c
 ------------------
 
-`wait_cycles(n)` this is a very straightforward thing, we execute the 'nop' instruction n times.
+`wait_cycles(n)` 非常直接，我们执行 n 次 'nop' 指令来消耗周期。
 
-`wait_msec(n)` this implementation uses ARM system registers (available on all AArch64 CPUs).
+`wait_msec(n)` 的实现使用 ARM 系统寄存器（在所有 AArch64 CPU 上可用）。
 
-`wait_msec_st(n)` is a BCM specific implementation, which uses the System Timer peripheral (not available on qemu).
+`wait_msec_st(n)` 是基于 BCM 的实现，使用系统定时器外设（System Timer，QEMU 中不可用）。
 
-Main
+主程序
 ----
 
-We use different wait implementations between printing strings on serial console.
+我们在串口输出字符串时会使用不同的延时实现。

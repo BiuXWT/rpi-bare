@@ -1,8 +1,8 @@
-Tutorial 0C - Directory
-=======================
 
-Now that we can load a sector from the storage, it is time to parse it as a file system. This
-tutorial will show you how to list the root directory entries of a FAT16 or FAT32 partition.
+教程 0C — 目录（Directory）
+===========================
+
+既然我们可以从存储设备加载扇区，接下来就可以将其解析为文件系统。本教程演示如何列出 FAT16 或 FAT32 分区的根目录条目。
 
 ```sh
 $ qemu-system-aarch64 -M raspi3b -drive file=test.dd,if=sd,format=raw -serial stdio
@@ -27,16 +27,13 @@ Attrib Cluster  Size     Name
 Fat.h, fat.c
 ------------
 
-This is easy and pretty well documented. We have to read the MBR, locate our partition, and load
-it's first sector (Volume Boot Record). That has the BIOS Parameter Block, which describes the FAT
-file system.
+这个章节相对简单且有较好的文档。我们需要读取 MBR，定位我们的分区，并加载它的第一个扇区（卷引导记录，Volume Boot Record）。该引导记录包含 BIOS 参数块（BPB），用于描述 FAT 文件系统。
 
-`fat_getpartition()` load and check the boot record of the first MBR partition.
+`fat_getpartition()` 读取并检查第一个 MBR 分区的引导记录。
 
-`fat_listdirectory()` list root directory entries on the volume.
+`fat_listdirectory()` 列出卷的根目录条目。
 
-Main
+主程序
 ----
 
-Once we initialize EMMC to read sectors, we load the boot record of the first partition. If the BPB
-describes a valid FAT partition, we list the root directory entries in it.
+一旦我们初始化了 EMMC 以读取扇区，就加载第一个分区的引导记录。如果 BPB 描述的是有效的 FAT 分区，程序将列出其中的根目录条目。

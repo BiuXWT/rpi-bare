@@ -1,59 +1,48 @@
-Tutorial 0E - Initial RamDisk
-=============================
 
-Many OS uses initial ramdisk to load files into memory during boot. I felt the need for such
-a tutorial as most hobby OS developer's never learned how to do this properly.
+教程 0E — 初始内存盘（Initial RamDisk）
+=======================================
 
-First of all, we're not going to reinvent the wheel and come up with a new format and an awful
-image creator tool. We're going to use the POSIX standard `tar` utility and the `cpio` utility
-to create our initrd. The former is more straightforward, the latter is used by Linux.
+许多操作系统在引导时使用初始内存盘（initrd）将文件加载到内存中。我之所以写这个教程，是因为许多业余操作系统开发者并未学会如何正确地制作和加载 initrd。
 
-Tar's format is really simple, first comes an 512 bytes long header with file meta information, followed by the
-file contents padded with zeros to round up to be multiple of 512 bytes. This repeats for every file in the archive.
+首先，我们不会重新发明轮子或设计一种新的格式与糟糕的镜像生成工具。我们将使用 POSIX 标准的 `tar` 工具和 `cpio` 工具来创建 initrd。前者更直观，后者是 Linux 常用的方式。
 
-Cpio is very similar but it has a variable length header and file content is not padded.
+Tar 的格式非常简单：首先是 512 字节的头部，包含文件元信息，随后是文件内容，并用零字节填充以对齐到 512 字节的倍数。对于归档中的每个文件都重复这一结构。
 
-If you want a compressed initrd, you can use for example the [tinf](https://bitbucket.org/jibsen/tinf) library to
-inflate. The uncompressed buffer can be parsed by the method described here.
+Cpio 类似但头部长度可变，并且文件内容不进行填充。
 
-Second, about loading your ramdisk into memory, we have several options:
+如果你想要压缩的 initrd，可以使用例如 [tinf](https://bitbucket.org/jibsen/tinf) 这样的库进行解压（inflate）。解压后的缓冲区可以用本文描述的方法解析。
 
-### Load a file on our own
-You can use the `fat_readfile()` from the previous tutorial. In that case your initrd's address
-will be *returned* by the function.
+其次，关于将 ramdisk 加载到内存，我们有几种选择：
 
-### Ask the GPU to do so
-You can use `config.txt` to tell start.elf to load the initrd for you. With this you won't need
-any SD card reader or FAT parser at all, resulting in a much smaller kernel. As for the
-[config.txt](https://www.raspberrypi.org/documentation/configuration/config-txt/boot.md),
-you have two options:
+### 自行加载文件
+你可以使用前一章的 `fat_readfile()`。在这种情况下，initrd 的地址将由该函数返回。
 
-`ramfsfile=(filename)` - this will load (filename) after your kernel. You can access it at the label
-*&_end* defined by our linker script.
+### 让 GPU 来加载
+你可以在 `config.txt` 中告诉 start.elf 为你加载 initrd。这样你就不需要 SD 卡读取器或 FAT 解析器，内核会更小。关于 [config.txt](https://www.raspberrypi.org/documentation/configuration/config-txt/boot.md)，有两个选项：
 
-`initramfs (filename) (address)` - load (filename) into a specified location. You can access it at *(address)*.
+`ramfsfile=(filename)` — 这会在内核加载后加载 (filename)。你可以通过链接脚本定义的标签 `&_end` 访问它。
 
-### Statically link
-This is not very practical because you have to build your kernel every time you want to change the initrd. But
-it is the simplest method, and to keep this tutorial simple we'll use this method. You can access the initrd by
-the label *_binary_ramdisk_start*.
+`initramfs (filename) (address)` — 将 (filename) 加载到指定地址，你可以通过 *(address)* 访问它。
+
+### 静态链接
+这不太实用，因为每次更改 initrd 都需要重新构建内核。但它是最简单的方法，为了保持教程简单我们将使用这种方法。你可以通过标签 `*_binary_ramdisk_start*` 访问 initrd。
 
 Makefile
 --------
-I've added an rd.o rule to convert the archive into an object file. I've also added
+我添加了一个 `rd.o` 规则将归档转换为目标文件（object file）。我还添加了：
 
-`make tar` which will create an archive in *tar* format
+`make tar` —— 创建 tar 格式的归档
 
-`make cpio` which will create a *cpio hpodc* archive.
+`make cpio` —— 创建 cpio hpodc 格式的归档。
 
-So when you compile, you either have to use `make tar all` or `make cpio all`.
+因此在编译时，你要么使用 `make tar all`，要么使用 `make cpio all`。
 
 Initrd.h, initrd.c
 ------------------
 
-`initrd_list(buf)` list the contents of an archive in the buffer. Detects the format automatically.
+`initrd_list(buf)` 列出缓冲区中归档的内容，会自动检测格式。
 
-Main
+主程序
 ----
 
-We initialize console and then pass the initrd buffer to lister.
+我们初始化控制台，然后将 initrd 缓冲区传给列出函数（lister）。

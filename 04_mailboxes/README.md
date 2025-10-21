@@ -1,41 +1,40 @@
-Tutorial 04 - Mailboxes
-=======================
 
-Before we could go on with UART0, we need mailboxes. So in this tutorial we introduce the mailbox interface.
-We'll use it to query the board's serial number and print that out on UART1.
+教程 04 — Mailboxes（邮箱接口）
+================================
 
-NOTE: qemu does not redirect UART1 to terminal by default, only UART0, so you have to use `-serial null -serial stdio`.
+在继续使用 UART0 之前，我们需要 mailbox（邮箱）接口。因此在本教程中介绍 mailbox 接口。
+我们将使用它来查询开发板的序列号并将其通过 UART1 打印出来。
+
+注意：QEMU 默认不会把 UART1 重定向到终端，只有 UART0 会被重定向，因此在运行 QEMU 时需要使用 `-serial null -serial stdio`。
 
 Uart.h, uart.c
 --------------
 
-`uart_hex(d)` prints out a binary value in hexadecimal format.
+`uart_hex(d)` 以十六进制格式打印一个二进制值。
 
 Mbox.h, mbox.c
 --------------
 
-The mailbox interface. First we fill up the message in `mbox` array, then we call
-`mbox_call(ch)` to pass it to the GPU, specifying the mailbox channel.
-In this example we have used the [property channel](https://github.com/raspberrypi/firmware/wiki/Mailbox-property-interface),
-which requires the message to be formatted as:
+Mailbox 接口。首先我们在 `mbox` 数组中填充消息，然后调用 `mbox_call(ch)`，将消息传递给 GPU，同时指定 mailbox 通道。
+在本例中我们使用了[属性通道](https://github.com/raspberrypi/firmware/wiki/Mailbox-property-interface)，该通道要求消息按如下格式组织：
 
 ```
- 0. size of the message in bytes, (x+1)*4
- 1. MBOX_REQUEST magic value, indicates request message
- 2-x. tags
- x+1. MBOX_TAG_LAST magic value, indicates no more tags
+ 0. 消息大小（字节数），(x+1)*4
+ 1. MBOX_REQUEST 魔数，表示这是一个请求消息
+ 2-x. 标签（tags）
+ x+1. MBOX_TAG_LAST 魔数，表示没有更多标签
 ```
 
-Where each tag looks like:
+每个标签的格式如下：
 
 ```
- n+0. tag identifier
- n+1. value buffer size in bytes
- n+2. must be zero
- n+3. optional value buffer
+ n+0. 标签标识符
+ n+1. 值缓冲区大小（字节数）
+ n+2. 必须为零
+ n+3. 可选的值缓冲区
 ```
 
-Main
+主程序
 ----
 
-We query the board's serial number and then we display it on the serial console.
+我们查询开发板的序列号，然后将其显示在串口控制台上。

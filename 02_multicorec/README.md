@@ -1,38 +1,31 @@
-Tutorial 02 - Multicore C
-=========================
+教程 02 — 多核心 C
+===================
 
-Now let's try something more complex, shall we? By complex I mean stop the CPU cores just like in the first tutorial,
-but this time stop one of them from C!
+现在我们来做一些稍复杂的事情：像第一章那样让 CPU 核心停下来，但这次我们要让其中一个核心通过 C 代码停机！
 
-Start
+启动
 -----
 
-Now we have to distinguish the cores. For that, we read the *mpidr_el1* system register. If it's not zero, we'll
-do the former infinite loop. If it's zero, then we'll call a C function. But for that, we need a proper stack, and a
-zeroed out bss segment in memory before the call instruction. I've added some more code to the Assembly to do all of
-that. In case the C code returns (shouldn't), we also jump to the same infinite loop the other CPU cores running.
+现在我们必须区分各个核心。为此，我们读取系统寄存器 *mpidr_el1*。如果其值不为 0，我们就执行前面相同的无限循环；
+如果为 0，则调用一个 C 函数。但在调用之前，我们需要一个正确的栈以及在内存中已清零的 bss 段。我在汇编中加入了更多代码来完成这些工作。
+如果 C 代码意外返回（理论上不应返回），我们也会跳回到其他 CPU 核心运行的同一个无限循环。
 
-NOTE: depending on your firmware version, it is possible that application cores are stopped. If that's the case then
-our code only runs on Core 0, but there's no harm in checking the core number. To start the other cores, you have to
-write an address of a function to execute at 0xE0, 0xE8, 0xF0 (one address for each core, in order). See [armstub8.S](https://github.com/raspberrypi/tools/blob/master/armstubs/armstub8.S#L129).
+注意：根据你的固件版本，应用核心（application cores）可能已经被停用。若发生这种情况，我们的代码将只在核心 0 上运行，但检查核心编号是无害且合理的。
+要启动其他核心，你需要在地址 0xE0、0xE8、0xF0（每个核心按顺序一个地址）写入要执行的函数地址。参见 [armstub8.S](https://github.com/raspberrypi/tools/blob/master/armstubs/armstub8.S#L129)。
 
 Makefile
 --------
 
-It became a bit trickier. I've added commands for compiling C sources, but in a comform way. From now on, we
-can use the same Makefile for every tutorial, regardless of the number of C sources, and I won't discuss it any
-further.
+现在稍微复杂一些。我添加了用于编译 C 源的命令，并以规范的方式组织。从现在起，我们可以对每个教程使用相同的 Makefile，无论 C 源文件数量如何，这里不再赘述。
 
-Linker script
--------------
+链接器脚本
+-----------
 
-Likewise, the linker script became more complex too, as C needs data and bss sections. I've also added a calculation
-for the bss size, so that we can refer to it from the Assembly without any further hassle.
+同样地，链接器脚本也变得更复杂，因为 C 代码需要 data 和 bss 段。我还添加了 bss 大小的计算，以便在汇编中引用而无需额外处理。
 
-It is important to start the text segment with the Assembly code, because we set the stack right before it, hence
-the KEEP(). This way our load address is 0x80000, the same as `_start` label and stack top.
+重要的是要让 text 段以汇编代码开头，因为我们在它之前设置了栈，这也是 KEEP() 的原因。这样我们的加载地址就是 0x80000，与 `_start` 标签和栈顶一致。
 
-Main
-----
+Main（主程序）
+--------------
 
-Finally, our first C code. Just an empty loop, but still! :-)
+最后，我们的第一个 C 代码：一个空循环，但这也算是迈出了第一步！ :-)

@@ -1,43 +1,36 @@
-AArch64 Cross Compiler
-======================
+AArch64 交叉编译器
+==================
 
-Before we could start our tutorials, you'll need some tools. Namely a compiler that compiles for the AArch64
-architecture and it's companion utilities.
+在开始本教程之前，你需要一些工具。主要是一套用于 AArch64 架构的编译器以及其配套工具。
 
-**IMPORTANT NOTE**: this description is not about how to compile a cross-compiler in general. It's about how to
-compile one specifically for the *aarch64-elf* target. If you have problems, google "how to build a gcc cross-compiler"
-or ask on an appropriate support forum for your operating system. I can't and won't help you with your environment,
-you have to solve that on your own. As I've said in the introduction I assume you know how to compile programs
-(including the compilation of the cross-compiler).
+重要提示：本文档并不是讲如何通用地构建交叉编译器，而是专门说明如何为 *aarch64-elf* 目标构建交叉编译器。
+如果遇到问题，请搜索“如何构建 gcc 交叉编译器”或在相关操作系统的支持论坛上提问。我无法也不会为你的主机环境提供调试支持，
+这些问题需要你自行解决。正如介绍中所述，我假定你已经知道如何编译程序（包括编译交叉编译器）。
 
-Each directory has two Makefiles, one for the GNU gcc, and one for LLVM clang. Pick the one you prefer. I could have used makefile
-variables and a common configuration, but it was important that each tutorial must be self-contained and dependency-free.
+每个示例目录都有两个 Makefile：一个用于 GNU gcc，另一个用于 LLVM clang。请选择你喜欢的那个。我本可以使用 makefile 变量和通用配置，
+但我希望每个教程都是自包含的且无外部依赖。
 
-LLVM Compiler and Linker
-------------------------
+LLVM 编译器与链接器
+---------------------
 
-Clang by design is a cross-compiler, therefore you don't have to build a special version of it like with gcc. For
-some (probably archaical) reason the corresponding linker uses a different target (no '-' in it), keep that in mind.
+Clang 从设计上就支持交叉编译，所以不需要像 gcc 那样为交叉编译特殊构建版本。但需要注意的是，clang 对应的链接器使用略有不同的目标名称（没有中划线），请留意。
 
-```
+```sh
 clang --target=aarch64-elf
 ld.lld -m aarch64elf
 ```
 
-Also note that you'll need other tools. You can find [llvm-objcopy](https://github.com/llvm-mirror/llvm/tree/master/tools/llvm-objcopy) here.
+另外你还需要一些其他工具，例如可以在此处找到的 [llvm-objcopy](https://github.com/llvm-mirror/llvm/tree/master/tools/llvm-objcopy)。
 
-Build system
-------------
+构建系统
+--------
 
-To orchestrate compilation, we'll use GNU make. No need for cross-compiling this, as we are about to use it on the
-host computer only, and not on the target machine. The reason I choosed this build system for the tutorials is that
-GNU make is also required to compile the GNU compiler, so you'll need it anyway.
+我们将使用 GNU make 来组织编译。这个 make 本身不需要交叉编译，因为它只在主机上运行，而不是在目标机器上。之所以选用 GNU make，部分原因是它也是用来编译 GNU 编译器所必须的工具。
 
-Download and unpack sources
----------------------------
+下载并解压源码
+-----------------
 
-First of all, download binutils and gcc sources. In this example I've used the latest versions as of writing.
-You are advised to check the mirrors and modify filenames accordly.
+首先，下载 binutils 和 gcc 的源码。在本示例中我使用的是写作时的较新版本。建议你检查镜像并根据需要调整文件名。
 
 ```sh
 wget https://ftpmirror.gnu.org/binutils/binutils-2.30.tar.gz
@@ -49,7 +42,7 @@ wget https://gcc.gnu.org/pub/gcc/infrastructure/isl-0.18.tar.bz2
 wget https://gcc.gnu.org/pub/gcc/infrastructure/cloog-0.18.1.tar.gz
 ```
 
-If you want to verify the downloads, you can also download the checksums and signatures:
+如果你想校验下载文件，也可以同时下载校验和与签名：
 
 ```sh
 wget https://ftpmirror.gnu.org/binutils/binutils-2.30.tar.gz.sig
@@ -60,30 +53,29 @@ wget https://ftpmirror.gnu.org/mpc/mpc-1.1.0.tar.gz.sig
 wget https://gcc.gnu.org/pub/gcc/infrastructure/sha512.sum
 ```
 
-Once the download finished, verify the downloads by running:
+下载完成后，用以下命令校验：
 
 ```sh
 sha512sum -c sha512.sum --ignore-missing
 for i in *.sig; do gpg2 --auto-key-retrieve --verify-files "${i}"; done
 ```
 
-The first command should say 'OK' for isl and cloog, the second should say 'Good signature' for the
-other files.
+第一个命令针对 isl 和 cloog 应显示“OK”，第二个命令应针对其他文件显示“Good signature”。
 
-Then unpack the tarballs with these commands:
+然后用下面的命令解压 tar 包：
 
 ```sh
 for i in *.tar.gz; do tar -xzf $i; done
 for i in *.tar.bz2; do tar -xjf $i; done
 ```
 
-Remove the files, we don't need anymore:
+删除不再需要的压缩包：
 
 ```sh
 rm -f *.tar.* sha512.sum
 ```
 
-You'll need some symbolic links before you could start the compilation, so let's create them:
+在开始编译之前，需要建立一些符号链接，操作如下：
 
 ```sh
 cd binutils-*
@@ -98,11 +90,10 @@ ln -s ../cloog-* cloog
 cd ..
 ```
 
-Compiling the sources
----------------------
+编译源码
+--------
 
-Okay, now we have to build two packages. One is called *binutils*, which includes linker, assembler and other
-useful commands.
+现在我们需要构建两个包。第一个是 *binutils*，它包含链接器、汇编器以及其他有用的工具。
 
 ```sh
 mkdir aarch64-binutils
@@ -118,11 +109,9 @@ make install
 cd ..
 ```
 
-The first argument tells the configure script to install the build in `/usr/local/cross-compiler`. The second
-specifies the target architecture, for which we want the tools to be compiled. The other arguments turn specific
-options on and off, don't bother. It's enough to know they are appropriately tweeked for an embedded system compiler.
+第一个参数告诉 configure 脚本将构建安装到 `/usr/local/cross-compiler`。第二个参数指定目标架构，即我们要为其编译工具的架构。其余参数用于开启或关闭特定功能，不必过于关注。知道这些选项已为嵌入式系统编译器作了适当调整即可。
 
-And the second package, of course we'll need the *gcc compiler* itself.
+第二个包当然就是 *gcc 编译器* 本身。
 
 ```sh
 mkdir aarch64-gcc
@@ -138,12 +127,9 @@ make install-gcc
 cd ..
 ```
 
-Here we specify the same directory and architecture as before. We also tell to compile only the C compiler, as gcc
-otherwise would support tons of languages we don't need. This reduces the compilation time significantly. The remaining
-arguments are the same as with binutils.
+这里我们指定与之前相同的安装目录和目标架构。我们还告诉编译系统仅构建 C 语言编译器，否则 gcc 会支持许多我们不需要的语言，从而明显增加编译时间。其余参数与 binutils 相同。
 
-Now check `bin` folder in your `/usr/local/cross-compiler` directory. You should see a lot of executables there. You
-probably also want to add this directory to your PATH environment variable.
+现在查看 `/usr/local/cross-compiler` 目录下的 `bin` 文件夹，你应该能看到许多可执行文件。你可能还需要将该目录加入到你的 PATH 环境变量中。
 
 ```sh
 $ ls /usr/local/cross-compiler/bin
@@ -154,13 +140,13 @@ aarch64-elf-c++filt    aarch64-elf-gcc-ar     aarch64-elf-gcov-tool   aarch64-el
 aarch64-elf-cpp        aarch64-elf-gcc-nm     aarch64-elf-gprof       aarch64-elf-objdump  aarch64-elf-strip
 ```
 
-The executables we are interested in:
- - aarch64-elf-as - the assembler
- - aarch64-elf-gcc - the C compiler
- - aarch64-elf-ld - the linker
- - aarch64-elf-objcopy - to convert ELF executable into IMG format
- - aarch64-elf-objdump - utility to disassemble executables (for debugging)
- - aarch64-elf-readelf - an useful utility to dump sections and segments in executables (for debugging)
+我们关心的可执行文件有：
+ - `aarch64-elf-as` —— 汇编器
+ - `aarch64-elf-gcc` —— C 编译器
+ - `aarch64-elf-ld` —— 链接器
+ - `aarch64-elf-objcopy` —— 将 ELF 可执行文件转换为 IMG 格式
+ - `aarch64-elf-objdump` —— 反汇编可执行文件的工具（用于调试）
+ - `aarch64-elf-readelf` —— 用于转储可执行文件中节（section）和段（segment）的有用工具（用于调试）
 
-If you have all of the above six executables and you can also run them without error messages, congrats!
-You have all the tools needed, you can start to work with my tutorials!
+如果你拥有上述六个可执行文件并且能运行它们而不出现错误信息，恭喜你！
+你已具备本教程所需的全部工具，可以开始学习本系列教程。

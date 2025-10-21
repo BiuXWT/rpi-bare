@@ -1,41 +1,33 @@
-Tutorial 0A - PC Screen Font
-============================
+教程 0A — PC 屏幕字体 (PC Screen Font)
+=====================================
 
-Drawing pixmaps is fun, but definitely there's a need to display characters as well. Basicaly fonts
-are nothing more than bitmaps for each character. For this tutorial I choosed PC Screen Font format,
-the same Linux Console uses.
+绘制像素图很有趣，但我们也需要在屏幕上显示字符。基本上字体就是为每个字符准备的位图。本教程选择使用 PC Screen Font（PSF）格式，正是 Linux 控制台所使用的格式。
 
-UPDATE: because I had many requests, I've added demonstration on how to print UTF-8 strings.
+更新：应很多请求，我添加了如何打印 UTF-8 字符串的演示。
 
 Lfb.h, lfb.c
 ------------
 
-`lfb_init()` sets up resolution, depth, and color channel order. Also queries framebuffer's address.
+`lfb_init()` 设置分辨率、色深和颜色通道顺序，并查询帧缓冲地址。
 
-`lfb_print(x,y,s)` displays a string on screen with fixed-sized glyphs using PSF.
+`lfb_print(x,y,s)` 使用固定大小的字形（glyph）和 PSF 字体在屏幕上显示字符串。
 
-`lfb_proprint(x,y,s)` displays a string on screen with proportional SSFN font.
+`lfb_proprint(x,y,s)` 使用比例字体（SSFN）在屏幕上显示字符串。
 
 Font.psf
 --------
 
-The font file. Use any file from /usr/share/kbd/consolefonts. Unicode table is not supported. Translating
-characters to glyph index using that table (instead of one-to-one relation) is a homework for you. This font
-is generated from the original IBM PC VGA 8x16 Font ROM, and includes 127 glyphs.
+字体文件。可以使用 `/usr/share/kbd/consolefonts` 下的任意文件。该格式不支持 Unicode 表；将字符映射到字形索引（而不是一对一映射）是留给你的练习。这个字体是从原始 IBM PC VGA 8x16 字体 ROM 生成的，包含 127 个字形。
 
 Font.sfn
 --------
 
-One of the biggest drawbacks of PSF that it does not store glyph metrics. To support UTF-8 strings, you will
-need proportional fonts (that is, 8x16 bitmaps for Latin script and 16x16 for CJK glyphs for example). So I've
-added a demonstration on how to use [Scalable Screen Font](https://gitlab.com/bztsrc/scalable-font2) to
-overcome this. More information, example fonts and font converter can be found in the SSFN repository.
+PSF 的一个主要缺点是它不存储字形度量（glyph metrics）。为支持 UTF-8 字符串，你需要比例字体（例如 Latin 使用 8x16 位图，CJK 使用 16x16 等）。所以我添加了如何使用 [Scalable Screen Font](https://gitlab.com/bztsrc/scalable-font2) 的演示来解决这个问题。更多信息、示例字体和字体转换工具请参考 SSFN 仓库。
 
 Makefile
 --------
 
-I've added two object files, generated from the psf and sfn fonts. It's a good example of how to
-include and reference a binary file in C. I've used the following command to find out the label:
+我添加了两个由 psf 和 sfn 字体生成的目标文件（object files）。这是一个将二进制文件包含并在 C 中引用的好例子。我使用以下命令查找符号标签：
 
 ```sh
 $ aarch64-elf-readelf -s font_psf.o
@@ -45,7 +37,7 @@ $ aarch64-elf-readelf -s font_psf.o
      4: 0000000000000820     0 NOTYPE  GLOBAL DEFAULT  ABS _binary_font_psf_size
 ```
 
-Main
+主程序
 ----
 
-Very simple. We set the resolution and display the string. First with PSF, and then with SSFN.
+非常简单：设置分辨率并显示字符串。先使用 PSF，然后使用 SSFN。

@@ -1,25 +1,20 @@
-Tutorial 08 - Power management
-==============================
 
-For embedded systems, power consumption is critical. The Raspberry Pi 3 has a very sophisticated
-PM interface. You can turn each device on and off idependently. There's a catch though, the GPIO
-VCC pins are hardwired, there's no way to turn them off programatically. This means if you connect
-some devices to them, you'll have to implement a way to turn those devices off (with a transistor
-connected to a data GPIO pin for example).
+教程 08 — 电源管理 (Power management)
+======================================
+
+对于嵌入式系统，功耗是关键。Raspberry Pi 3 拥有相当复杂的电源管理（PM）接口。你可以独立地打开或关闭每个设备。但有一个限制：GPIO 的 VCC 引脚是硬接线的，无法通过软件关闭。
+这意味着如果你把某些设备连接到这些 VCC 引脚上，你需要实现一种关闭这些设备的方式（例如用晶体管将电源通过数据 GPIO 引脚控制）。
 
 Power.h, power.c
 ----------------
 
-The power management controller is one of the peripherals that are not emulated properly by qemu.
-Works on real hardware though.
+电源管理控制器是 QEMU 无法正确模拟的外设之一，但在真实硬件上是可用的。
 
-`power_off()` shutdowns the board to a almost zero power consumption state.
+`power_off()` 将开发板关闭到几乎为零的功耗状态。
 
-`reset()` reboots the machine. Also handled by the PMC, and since the Raspberry Pi does not have
-a hardware reset button, it's very useful.
+`reset()` 重启机器。该操作也由 PMC（电源管理控制器）处理，由于 Raspberry Pi 没有硬件复位按钮，这个功能非常有用。
 
-Main
+主程序
 ----
 
-We display a simple menu, and wait for user input. Depending on the input, we reboot the system or
-power it off.
+我们显示一个简单菜单并等待用户输入。根据用户输入，我们要么重启系统，要么将其关闭。

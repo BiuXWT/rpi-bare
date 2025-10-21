@@ -1,22 +1,19 @@
-Tutorial 0B - Read Sector
-=========================
 
-So far we have linked our data (pixmap, font) to the kernel image. It is time to read data from the
-SD card. For this tutorial we're implementing a real driver for read sector function.
+教程 0B — 读取扇区（Read Sector）
+================================
+
+到目前为止，我们已经把数据（像素图、字体）链接到了内核镜像。现在是从 SD 卡读取数据的时候了。本教程实现了一个真正的读取扇区（read sector）驱动。
 
 Sd.h, sd.c
-------------
+----------
 
-Well, it would be nice to have a mailbox for reading and writing sectors, but there isn't. So we have to
-talk directly to the EMMC, which is tricky and boring. We have to handle all kinds of cards. But finally,
-we have two functions.
+如果有用于读写扇区的 mailbox 那就好了，但并没有。所以我们不得不直接与 EMMC 通信，这既复杂又枯燥。我们必须处理各种类型的卡。但最终我们实现了两个函数。
 
-`sd_init()` initialize EMMC for SD card read.
+`sd_init()` 初始化 EMMC 以便读取 SD 卡。
 
-`sd_readblock(lba,buffer,num)` read num blocks (sectors) from the SD card into buffer starting at sector lba.
+`sd_readblock(lba,buffer,num)` 从 SD 卡的扇区 lba 开始读取 num 个扇区到 buffer 中。
 
-Main
+主程序
 ----
 
-We read a block after the bss segment in memory, and then we dump it to the console. The read function will
-display detailed information on the EMMC communication.
+我们在内存的 bss 段之后读取一个块，然后将其转储（dump）到控制台。读取函数会显示 EMMC 通信的详细信息。

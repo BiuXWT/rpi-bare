@@ -1,36 +1,25 @@
-Tutorial 09 - Framebuffer
-=========================
+教程 09 — 帧缓冲（Framebuffer）
+==============================
 
-Okay, finaly some eyecandy :-) So far the screen showed the rainbow splash. Now we're about to change the resolution with
-several tags in a single mbox_call, then display a pixmap. I've put a lot of comments for each tag and
-argument to help you, see lfb.c. But at the end of the day it's nothing more than filling up an int array
-and call mbox_call, really simple. If you wish, you can try to remove or add more tags to the message and
-see what happens. Could have used MBOX_CH_FB (FrameBuffer channel), but MBOX_CH_PROP gives us more flexibility.
+好，终于有点视觉效果了 :-) 目前屏幕显示的是彩虹启动画面。现在我们要通过在一次 mbox_call 中使用多个标签来改变分辨率，然后显示一张像素图（pixmap）。我在 `lfb.c` 中为每个标签与参数添加了大量注释以便帮助你理解。事实上它的本质只是填充一个整型数组并调用 `mbox_call`，非常简单。如果你愿意，可以尝试移除或添加更多标签到消息中，看看会发生什么。也可以使用 MBOX_CH_FB（帧缓冲通道），但 MBOX_CH_PROP 提供了更大的灵活性。
 
-Important note on pitch: maybe you don't know, but video screens does not necessairly map raster lines
-continously in memory. For example it is possible that 800 pixels (800 * 4=3200 bytes) are stored in 4096
-bytes for every line. Therefore it's important to use the queried pitch value instead of width * 4 when
-calculating the postition for the Y coordinate.
+关于 pitch 的重要说明：也许你不知道，视频屏幕在内存中并不一定按连续的光栅线存放。例如每行 800 像素（800 * 4 = 3200 字节）可能会存放在 4096 字节的空间中。因此在计算 Y 坐标的内存位置时，应使用查询到的 pitch 值，而不是简单地用 width * 4。
 
-Also note that the GPU on the Raspberry Pi is very powerful. You can create a large virtual screen (let's say
-65536x768) but display only 1024x768 pixels at once. With mailbox messages you can move that window very fast
-without the need of copying pixel buffers, thus creating a smooth scrolling effect. In this tutorial both
-virtual screen and physical screen is set to 1024x768.
+还要注意 Raspberry Pi 的 GPU 非常强大。你可以创建一个很大的虚拟屏幕（比如 65536x768），但一次只显示 1024x768 像素。通过 mailbox 消息你可以非常快速地移动这个窗口，而无需复制像素缓冲，从而实现平滑滚动效果。本教程中虚拟屏幕和物理屏幕都设置为 1024x768。
 
 Lfb.h, lfb.c
 ------------
 
-`lfb_init()` sets up resolution, depth, and color channel order. Also queries framebuffer's address.
+`lfb_init()` 用于设置分辨率、色深和颜色通道顺序，并查询帧缓冲的地址。
 
-`lfb_showpicture()` displays a picture in the center of the screen by drawing pixels to the framebuffer. Note that the image
-is in RGB format. If the lfb isn't, then we have to swap R and B channels manually.
+`lfb_showpicture()` 通过向帧缓冲写像素在屏幕中央显示图片。请注意图片是 RGB 格式。如果帧缓冲不是 RGB，则需要手动交换 R 与 B 通道。
 
 Homer.h
 -------
 
-The pixmap, saved with the Gimp as C header file. No compression, pixels are stored one-by-one.
+像素图（pixmap），用 GIMP 保存为 C 头文件形式。无压缩，像素按顺序逐个存储。
 
-Main
+主程序
 ----
 
-Very simple. We set the resolution and display the picture, that's all.
+非常简单：设置分辨率并显示图片，仅此而已。

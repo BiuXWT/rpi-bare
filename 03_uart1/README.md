@@ -1,34 +1,31 @@
-Tutorial 03 - UART1, Auxilary mini UART
-=======================================
 
-It is time for the famous Hello World example. We're going to write on the UART1 first, as it's easier to program
-as it has a fixed clocked frequency.
+教程 03 — UART1，辅助 mini UART
+================================
 
-NOTE: qemu does not redirect UART1 to terminal by default, only UART0, so you have to use `-serial null -serial stdio`.
+到了著名的 Hello World 示例。我们将先在 UART1 上输出字符串，因为它更容易编程——UART1 使用固定时钟频率。
+
+注意：QEMU 默认不会把 UART1 重定向到终端，只有 UART0 会被重定向，因此在运行 QEMU 时需要使用 `-serial null -serial stdio`。
 
 Gpio.h
 ------
 
-We have a new header file. This defines the base MMIO address, and the GPIO controller's addresses. This file
-going to be very popular, as many devices need it.
+我们新增了一个头文件。该文件定义了 MMIO 的基地址以及 GPIO 控制器的寄存器地址。这个文件会非常常用，因为很多设备都需要它。
 
 Uart.h, uart.c
 --------------
 
-A very minimal implementation.
+一个非常精简的实现。
 
-`uart_init()` initializes the device and maps it to the GPIO ports.
+`uart_init()` 用于初始化设备并将其映射到 GPIO 端口。
 
-`uart_send(c)` sends a character over the serial line.
+`uart_send(c)` 在串口线上发送一个字符。
 
-`uart_getc()` receives a character. The carrige return character (13) will be converted into a newline character (10).
+`uart_getc()` 接收一个字符。回车字符（13）会被转换为换行字符（10）。
 
-`uart_puts(s)` prints out a string. On newline, a carrige return character will also be sent (13 + 10).
+`uart_puts(s)` 打印一个字符串。在遇到换行时，还会发送回车和换行（13 + 10）。
 
-Main
+主程序
 ----
 
-First, we have to call the uart initialization code. Then, it'll return "Hello World!". If you've purchased an USB
-serial cable, you should see it on minicom's screen. After that every character typed in minicom will be
-echoed back. If you haven't turned off local echo, that means you'll see every pressed key twice.
+首先，我们需要调用 UART 初始化代码。随后会输出 "Hello World!"。如果你购买了 USB 串口线，应能在 minicom 的屏幕上看到该输出。之后在 minicom 中输入的每个字符都会被回显。如果你没有关闭本地回显（local echo），就会看到每个按键被显示两次。
 

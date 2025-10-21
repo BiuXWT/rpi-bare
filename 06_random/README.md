@@ -1,18 +1,18 @@
-Tutorial 06 - Hardware Random Number Generator
-==============================================
 
-This going to be an easy tutorial. We query a number from the (undocumented) hardware random
-number generator. You can use this to implement a simple, but accurate dice throw in any game.
-It is important as without hardware support you can only generate pseudo-random numbers.
+教程 06 — 硬件随机数生成器
+================================
+
+这是一个简单的教程。我们从（未文档化的）硬件随机数生成器查询一个随机数。你可以用它在任何游戏中实现一个简单但准确的掷骰子功能。
+这一点很重要，因为没有硬件支持时只能生成伪随机数。
 
 Rand.h, rand.c
 --------------
 
-`rand_init()` initializes the hardware.
+`rand_init()` 用于初始化硬件随机数生成器。
 
-`rand(min,max)` returns a random number between min and max.
+`rand(min,max)` 返回一个介于 min 和 max 之间的随机数。
 
-Main
+主程序
 ----
 
-We query a random value and then we display it on the serial console.
+我们查询一个随机值，然后将其显示在串口控制台上。
